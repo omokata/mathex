@@ -1,7 +1,24 @@
 #include <stdio.h>
+#include <ctype.h>
 #include <string.h>
 
 #define EXPR_STR_LEN 2048
+
+void expr_parse(char *expr)
+{
+	int c = 0;
+	int i = 0;
+	while (c != '\n') {
+		c = expr[i++];
+
+		if (isalpha(c)) {
+			printf("Cannot parse alphabet, only math expression\n");
+			break;
+		}
+		
+		printf("%c", c);
+	}
+}
 
 int main(void)
 {
@@ -15,7 +32,7 @@ int main(void)
 		
 	    fgets(expr_str, EXPR_STR_LEN, stdin);
 		
-		printf("hey you %s\n", expr_str);
+		expr_parse(expr_str);
 	}
 	printf("\n");
 	return 0;
