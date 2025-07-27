@@ -17,6 +17,7 @@ void expr_parse(char *expr)
 		}
 		
 		printf("%c", c);
+		// TODO: Build a tree from the expression
 	}
 }
 
