@@ -126,6 +126,7 @@ void dump_token(Token token) {
 
 void expr_parse(char *expr)
 {
+	// TODO: Learn how to convert a bunch of token to AST
 	Token tok = {0};
 	while ((tok = token_next(expr)).tok_type != END) {
 		dump_token(tok);
