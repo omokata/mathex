@@ -1,23 +1,134 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <ctype.h>
 #include <string.h>
 
 #define EXPR_STR_LEN 2048
 
+typedef enum {
+	PLUS,
+	MINUS,
+	MUL,
+	DIV,
+
+	L_PAREN,
+	R_PAREN,
+
+	INT,
+	END,
+	UNDEFINED,
+} TokenType;
+
+typedef struct {
+	TokenType tok_type;
+	char *value;
+} Token;
+
+Token token_new(TokenType tok_type, char *value)
+{
+	Token tok = {0};
+	tok.tok_type = tok_type;
+	size_t size = strlen(value) * sizeof(char) + 1;
+	tok.value = malloc(size);
+	strcpy(tok.value, value);
+	return tok;
+}
+
+Token token_next(char *content)
+{
+	static char last_char = ' ';
+	static int ptr = 0;
+
+	Token tok = {0};
+
+	last_char = content[ptr];
+	while (isspace(last_char)) {
+		if (last_char == '\n') {
+			last_char = ' ';
+			ptr = 0;
+			tok = token_new(END, "END");
+			return tok;
+		}
+		ptr++;
+		last_char = content[ptr];
+	}
+
+	switch (last_char) {
+	case '+':
+		tok = token_new(PLUS, "+");
+		break;
+	case '-':
+		tok = token_new(MINUS, "-");
+		break;
+	case '*':
+		tok = token_new(MUL, "*");
+		break;
+	case '/':
+		tok = token_new(DIV, "/");
+		break;
+	case ')':
+		tok = token_new(R_PAREN, ")");
+		break;
+	case '(':
+		tok = token_new(L_PAREN, "(");
+		break;
+		
+	default:
+		if (isdigit(last_char)) {
+			char value[64];
+
+			int i = 0;
+			while (isdigit(last_char)) {
+				value[i++] = last_char;
+				last_char = content[++ptr];
+			}
+
+			value[i] = '\0';
+
+			tok = token_new(INT, value);
+			return tok;
+		} else {
+			tok = token_new(UNDEFINED, "UNDEFINED");
+		}
+	}
+
+	ptr++;
+	return tok;
+}
+
+char *tok_type_to_str(TokenType tok_type)
+{
+	switch (tok_type) {
+	case PLUS:
+		return "PLUS";
+	case MINUS:
+		return "MINUS";
+	case MUL:
+		return "MUL";
+	case DIV:
+		return "DIV";
+	case L_PAREN:
+		return "L_PAREN";
+	case R_PAREN:
+		return "R_PAREN";
+	case INT:
+		return "INT";
+	case END:
+		return "END";
+	default:
+		return "UNDEFINED";
+	}
+}
+
+void dump_token(Token token) {
+	printf("(%s, %s)\n", tok_type_to_str(token.tok_type), token.value);
+}
+
 void expr_parse(char *expr)
 {
-	int c = 0;
-	int i = 0;
-	while (c != '\n') {
-		c = expr[i++];
-
-		if (isalpha(c)) {
-			printf("Cannot parse alphabet, only math expression\n");
-			break;
-		}
-		
-		printf("%c", c);
-		// TODO: Build a tree from the expression
+	Token tok = {0};
+	while ((tok = token_next(expr)).tok_type != END) {
+		dump_token(tok);
 	}
 }
 
