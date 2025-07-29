@@ -1,19 +1,55 @@
 #include <stdio.h>
+#include <string.h>
+#include <assert.h>
 #include "lexer.h"
+#include "ast.h"
 
 #define EXPR_STR_LEN 2048
 
-
-
-void expr_parse(char *expr)
+void ast_eval(Node *node)
 {
-	// TODO: Learn how to convert a bunch of token to AST
-	Token tok = {0};
-	while ((tok = token_next(expr)).tok_type != END) {
-		dump_token(tok);
-	    token_free(tok);
+	ast_dump(node);
+	ast_free(node);
+}
+
+Node *expr_parse(char *expr, Node *node, char *err_msg)
+{
+	Token first = token_next(expr);
+	if (first.tok_type == INT) {
+		Token op = token_next(expr);
+		// TODO: Feels like there's more cases to handle here
+		// Gonna have to check if there's any
+		if (op.tok_type == END || op.tok_type == R_PAREN) {
+			node = node_new(first);
+			return node;
+		}
+		node = node_new(op);
+		Node *left = node_new(first);
+		node->left = left;
+		node->right = expr_parse(expr, node->right, err_msg);
+	} else if (first.tok_type == L_PAREN) {
+		Node *left = NULL;
+		left = expr_parse(expr, left, err_msg);
+		Token op = token_next(expr);
+		if (op.tok_type == END || op.tok_type == R_PAREN) {
+			if (node != NULL) {
+				node->left = left;
+				return node;
+			} else {
+				return left;
+			}
+		}
+		node = node_new(op);
+		node->left = left;
+		node->right = expr_parse(expr, node->right, err_msg);
+	} else if (first.tok_type == END || first.tok_type == R_PAREN) {
+		return node;
+	} else {
+		strcpy(err_msg, "Syntax error!");
+		return NULL;
 	}
-	token_free(tok);
+
+	return node;
 }
 
 int main(void)
@@ -22,8 +58,13 @@ int main(void)
 	
     puts("Mathex v0.0.1");
 	puts("Ctrl + C to exit");
+
+	Node *root = NULL;
+
 	
+	char err_msg[64];
 	while (1) {
+		memset(err_msg, 0, 64); // reset error message
 		fputs(">>> ", stdout);
 
 		// TODO: Ctrl+D twice after typing something will result
@@ -32,7 +73,8 @@ int main(void)
 			break;
 		}
 		
-		expr_parse(expr_str);
+		root = expr_parse(expr_str, root, err_msg);
+		ast_eval(root);
 	}
 	printf("\n");
 	return 0;

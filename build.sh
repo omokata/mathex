@@ -1,2 +1,2 @@
 set -xe
-cc -Wall -Wextra -o main main.c lexer.c
+cc -ggdb -Wall -Wextra -o main main.c lexer.c ast.c
