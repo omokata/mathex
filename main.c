@@ -12,6 +12,9 @@ void ast_eval(Node *node)
 	ast_free(node);
 }
 
+// TODO: after parsing expression without parenthesis.
+// And then when trying to parse expr with parenthesis the
+// next prompt, it continuously print garbage
 Node *expr_parse(char *expr, Node *node, char *err_msg)
 {
 	Token first = token_next(expr);
