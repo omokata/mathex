@@ -1,0 +1,31 @@
+#ifndef LEXER_H_
+#define LEXER_H_
+
+typedef enum {
+	PLUS,
+	MINUS,
+	MUL,
+	DIV,
+
+	L_PAREN,
+	R_PAREN,
+
+	INT,
+	END,
+	UNDEFINED,
+} TokenType;
+
+typedef struct {
+	TokenType tok_type;
+	char *value;
+} Token;
+
+
+Token token_new(TokenType tok_type, char *value);
+void token_free(Token tok);
+Token token_next(char *content);
+
+char *tok_type_to_str(TokenType tok_type);
+void dump_token(Token token);
+
+#endif // LEXER_H_
