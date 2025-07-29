@@ -72,7 +72,8 @@ Token token_next(char *content)
 	case '(':
 		tok = token_new(L_PAREN, "(");
 		break;
-		
+	case EOF:
+		tok = token_new(END, "END");
 	default:
 		if (isdigit(last_char)) {
 			char value[64];
@@ -143,7 +144,9 @@ int main(void)
 	while (1) {
 		fputs(">>> ", stdout);
 		
-	    fgets(expr_str, EXPR_STR_LEN, stdin);
+	    if (fgets(expr_str, EXPR_STR_LEN, stdin) == NULL) {
+			break;
+		}
 		
 		expr_parse(expr_str);
 	}
