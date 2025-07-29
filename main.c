@@ -34,6 +34,11 @@ Token token_new(TokenType tok_type, char *value)
 	return tok;
 }
 
+void token_free(Token tok)
+{
+	free(tok.value);
+}
+
 Token token_next(char *content)
 {
 	static char last_char = ' ';
@@ -131,7 +136,9 @@ void expr_parse(char *expr)
 	Token tok = {0};
 	while ((tok = token_next(expr)).tok_type != END) {
 		dump_token(tok);
+	    token_free(tok);
 	}
+	token_free(tok);
 }
 
 int main(void)
