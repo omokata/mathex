@@ -150,7 +150,9 @@ int main(void)
 	
 	while (1) {
 		fputs(">>> ", stdout);
-		
+
+		// TODO: Ctrl+D twice after typing something will result
+		// in weird behavior when stopping (REPL Issue)
 	    if (fgets(expr_str, EXPR_STR_LEN, stdin) == NULL) {
 			break;
 		}
