@@ -13,6 +13,7 @@ typedef struct Node Node;
 
 Node *node_new(Token value);
 
+int ast_eval(Node *node);
 void ast_free(Node *node);
 void ast_dump(Node *node);
 

@@ -6,9 +6,13 @@
 
 #define EXPR_STR_LEN 2048
 
-void ast_eval(Node *node)
+void expr_eval(Node *node)
 {
 	ast_dump(node);
+
+	int result = ast_eval(node);
+	printf("%d\n", result);
+	
 	ast_free(node);
 }
 
@@ -94,7 +98,7 @@ int main(void)
 		}
 		
 		root = expr_parse(expr_str, root);
-		ast_eval(root);
+		expr_eval(root);
 	}
 	printf("\n");
 	return 0;
