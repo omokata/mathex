@@ -16,7 +16,8 @@ void expr_eval(Node *node)
 	ast_free(node);
 }
 
-// TODO: Handle operator precedence somehow
+// TODO: Build a left associative tree. This is right associative tree which give a wrong behavior
+// for operator like -, and /
 Node *expr_parse(char *expr, Node *node)
 {
 	static int paren_stack = 0;
