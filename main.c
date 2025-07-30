@@ -16,6 +16,7 @@ void expr_eval(Node *node)
 	ast_free(node);
 }
 
+// TODO: Handle operator precedence somehow
 Node *expr_parse(char *expr, Node *node)
 {
 	static int paren_stack = 0;
