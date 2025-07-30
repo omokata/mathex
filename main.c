@@ -17,10 +17,10 @@ Node *expr_parse2(char *expr, Node *node)
 	static int paren_stack = 0;
 	
 	Token first = token_next(expr);
-	
+	Token op = {0};
 	switch (first.tok_type) {
 	case INT:
-		Token op = token_next(expr);
+	    op = token_next(expr);
 		if (op.tok_type == END) {
 			node = node_new(first);
 			return node;
@@ -38,6 +38,24 @@ Node *expr_parse2(char *expr, Node *node)
 		node->right = expr_parse2(expr, node->right);
 		break;
 	case L_PAREN:
+		paren_stack++;
+		Node *left_expr = NULL;
+		left_expr = expr_parse2(expr, left_expr);
+
+	    op = token_next(expr);
+		if (op.tok_type == END) {
+			return left_expr;
+		}
+		if (op.tok_type == R_PAREN && paren_stack > 0) {
+			paren_stack--;
+			return left_expr;
+		}
+		if (!is_token_op(op.tok_type)) {
+			assert(!"TODO handle syntax error");
+		}
+		node = node_new(op);
+		node->left = left_expr;
+		node->right = expr_parse2(expr, node->right);
 		break;
 	case END:
 		break;
