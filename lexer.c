@@ -84,6 +84,12 @@ Token token_next(char *content)
 	return tok;
 }
 
+bool is_token_op(TokenType tok_type)
+{
+	if (tok_type == PLUS || tok_type == MINUS || tok_type == MUL || tok_type == DIV) return true;
+	return false;
+}
+
 char *tok_type_to_str(TokenType tok_type)
 {
 	switch (tok_type) {

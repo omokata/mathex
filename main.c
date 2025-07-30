@@ -12,6 +12,42 @@ void ast_eval(Node *node)
 	ast_free(node);
 }
 
+Node *expr_parse2(char *expr, Node *node)
+{
+	static int paren_stack = 0;
+	
+	Token first = token_next(expr);
+	
+	switch (first.tok_type) {
+	case INT:
+		Token op = token_next(expr);
+		if (op.tok_type == END) {
+			node = node_new(first);
+			return node;
+		}
+		if (op.tok_type == R_PAREN && paren_stack > 0) {
+			paren_stack--;
+			node = node_new(first);
+			return node;
+		}
+		if (!is_token_op(op.tok_type)) {
+			assert(!"TODO handle syntax error");
+		}
+		node = node_new(op);
+		node->left = node_new(first);
+		node->right = expr_parse2(expr, node->right);
+		break;
+	case L_PAREN:
+		break;
+	case END:
+		break;
+	default:
+		break;
+	}
+
+	return node;
+}
+
 // TODO: after parsing expression without parenthesis.
 // And then when trying to parse expr with parenthesis the
 // next prompt, it continuously print garbage
@@ -64,7 +100,6 @@ int main(void)
 
 	Node *root = NULL;
 
-	
 	char err_msg[64];
 	while (1) {
 		memset(err_msg, 0, 64); // reset error message
@@ -76,7 +111,7 @@ int main(void)
 			break;
 		}
 		
-		root = expr_parse(expr_str, root, err_msg);
+		root = expr_parse2(expr_str, root);
 		ast_eval(root);
 	}
 	printf("\n");

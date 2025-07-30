@@ -1,6 +1,8 @@
 #ifndef LEXER_H_
 #define LEXER_H_
 
+#include <stdbool.h>
+
 typedef enum {
 	PLUS,
 	MINUS,
@@ -24,6 +26,7 @@ typedef struct {
 Token token_new(TokenType tok_type, char *value);
 void token_free(Token tok);
 Token token_next(char *content);
+bool is_token_op(TokenType tok_type);
 
 char *tok_type_to_str(TokenType tok_type);
 void dump_token(Token token);
