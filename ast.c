@@ -72,6 +72,7 @@ void ast_free(Node *node)
 		ast_free(node->right);
 	}
 
+	token_free(&node->value);
 	free(node);
 }
 
