@@ -4,13 +4,49 @@
 #include <assert.h>
 #include "ast.h"
 
-Node *node_new(Token value)
+Node_t *binop_new(Token value)
 {
-	Node *node = malloc(sizeof(Node));
-	if (node == NULL) return NULL;
-	node->value = value;
-	node->left = NULL;
-	node->right = NULL;
+	Node_t *node = malloc(sizeof(Node_t));
+    node->binary_op.value = value;
+	node->binary_op.left = NULL;
+	node->binary_op.right = NULL;
+	return node;
+}
+
+Node_t *unary_new(Token value)
+{
+	Node_t *node = malloc(sizeof(Node_t));
+	node->unary_op.value = value;
+	node->unary_op.left = NULL;
+	return node;
+}
+
+Node_t *literal_new(Token value)
+{
+	Node_t *node = malloc(sizeof(Node_t));
+	node->literal.value = value;
+	return node;
+}
+
+TreeNode_t *tree_node_new(NodeTag_t tag, Token value)
+{
+	TreeNode_t *node = malloc(sizeof(TreeNode_t));
+	node->tag = tag;
+
+	switch (tag) {
+	case BinaryOp:
+		node->node = binop_new(value);
+		break;
+	case UnaryOp:
+		node->node = unary_new(value);
+		break;
+	case Literal:
+		node->node = literal_new(value);
+		break;
+	default:
+		node->node = NULL;
+	}
+	
 	return node;
 }
 
@@ -30,53 +66,65 @@ int math_eval(int a, char *op, int b)
 	return result;
 }
 
+/* int ast_eval_helper(Node *node) */
+/* { */
+/* 	if (node == NULL) return 0; */
 
+/* 	if (node->value.tok_type == INT) */
+/* 		return atoi(node->value.value); */
 
-int ast_eval_helper(Node *node)
-{
-	if (node == NULL) return 0;
+/* 	char *op = node->value.value; */
 
-	if (node->value.tok_type == INT)
-		return atoi(node->value.value);
+/* 	int left = ast_eval_helper(node->left); */
+/* 	int right = ast_eval_helper(node->right); */
 
-	char *op = node->value.value;
+/* 	return math_eval(left, op, right); */
+/* } */
 
-	int left = ast_eval_helper(node->left);
-	int right = ast_eval_helper(node->right);
+/* int ast_eval(Node *node) */
+/* { */
+/* 	if (node == NULL) return 0; */
 
-	return math_eval(left, op, right);
-}
+/* 	char *op = node->value.value; */
 
-int ast_eval(Node *node)
-{
-	if (node == NULL) return 0;
-
-	char *op = node->value.value;
-
-	int left_expr_eval = ast_eval_helper(node->left);
-	int right_expr_eval = ast_eval_helper(node->right);
+/* 	int left_expr_eval = ast_eval_helper(node->left); */
+/* 	int right_expr_eval = ast_eval_helper(node->right); */
 	
-	return math_eval(left_expr_eval, op, right_expr_eval);
-}
+/* 	return math_eval(left_expr_eval, op, right_expr_eval); */
+/* } */
 
 // Traverse in post order
-void ast_free(Node *node)
+void ast_free(TreeNode_t *node)
 {
 	if (node == NULL) return;
-	
-	if (node->left != NULL) {
-		ast_free(node->left);
-	}
 
-	if (node->right != NULL) {
-		ast_free(node->right);
-	}
+	if (node->tag == BinaryOp) {
+		if (node->node->binary_op.left != NULL) {
+			ast_free(node->node->binary_op.left);
+		}
 
-	token_free(&node->value);
-	free(node);
+		if (node->node->binary_op.right != NULL) {
+			ast_free(node->node->binary_op.right);
+		}
+
+		token_free(&node->node->binary_op.value);
+		free(node->node);
+		free(node);
+	} else if (node->tag == UnaryOp) {
+		if (node->node->unary_op.left != NULL) {
+			ast_free(node->node->unary_op.left);
+		}
+		token_free(&node->node->unary_op.value);
+		free(node->node);
+		free(node);
+	} else if (node->tag == Literal) {
+		token_free(&node->node->literal.value);
+		free(node->node);
+		free(node);
+	}
 }
 
-void ast_dump(Node *node)
+void ast_dump(TreeNode_t *node)
 {
 	static int depth = 0;
 	
@@ -86,15 +134,26 @@ void ast_dump(Node *node)
 		printf(" ");
 	}
 	printf("|> ");
-	dump_token(node->value);
 	
-	if (node->left != NULL) {
-		depth++;		
-		ast_dump(node->left);
-	}
+	if (node->tag == BinaryOp) {
+		dump_token(node->node->binary_op.value);
+		if (node->node->binary_op.left != NULL) {
+			depth++;
+		    ast_dump(node->node->binary_op.left);
+		}
 
-	if (node->right != NULL) {
-		ast_dump(node->right);
-		depth--;
-	}
+		if (node->node->binary_op.right != NULL) {
+		    ast_dump(node->node->binary_op.right);
+			depth--;
+		}
+	} else if (node->tag == UnaryOp) {
+		dump_token(node->node->unary_op.value);		
+		if (node->node->unary_op.left != NULL) {
+			depth++;
+		    ast_dump(node->node->unary_op.left);
+			depth--;
+		}
+	} else if (node->tag == Literal) {
+		dump_token(node->node->literal.value);
+	}	
 }
