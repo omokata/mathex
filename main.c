@@ -16,6 +16,15 @@ void expr_eval(Node *node)
 	ast_free(node);
 }
 
+void expr_parse2(Lexer *lexer)
+{
+	Token tok = {0};
+	while ((tok = token_next(lexer->content)).tok_type != END) {
+	    dump_token(tok);
+		token_free(&tok);
+	}
+}
+
 // TODO: Build a left associative tree. This is right associative tree which give a wrong behavior
 // for operator like -, and /
 Node *expr_parse(char *expr, Node *node)
@@ -81,27 +90,29 @@ Node *expr_parse(char *expr, Node *node)
 
 int main(void)
 {
-	char expr_str[EXPR_STR_LEN];
+	Lexer lexer = lexer_new(EXPR_STR_LEN);
 	
     puts("Mathex v0.0.1");
 	puts("Ctrl + C to exit");
 
 	Node *root = NULL;
 
-	char err_msg[64];
 	while (1) {
-		memset(err_msg, 0, 64); // reset error message
+		lexer_reset(&lexer);
 		fputs(">>> ", stdout);
 
 		// TODO: Ctrl+D twice after typing something will result
 		// in weird behavior when stopping (REPL Issue)
-	    if (fgets(expr_str, EXPR_STR_LEN, stdin) == NULL) {
+	    if ( fgets(lexer.content, lexer.capacity, stdin) == NULL) {
 			break;
 		}
 		
-		root = expr_parse(expr_str, root);
-		expr_eval(root);
+		token_scan(&lexer);
+		expr_parse2(&lexer);
+		/* expr_eval(root); */
 	}
+	
+	lexer_free(&lexer);
 	printf("\n");
 	return 0;
 }
