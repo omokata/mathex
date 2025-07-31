@@ -12,21 +12,29 @@ typedef enum NodeTag {
 	Literal
 } NodeTag_t;
 
+typedef struct UnOp Unary_Op_t;
+typedef struct BinOp Binary_Op_t;
+typedef struct Literal Literal_t;
+
+struct UnOp {
+	Token value;
+	TreeNode_t *left;
+};
+
+struct BinOp {
+	Token value;
+	TreeNode_t *left;
+	TreeNode_t *right;
+};
+
+struct Literal {
+	Token value;
+};
+
 union Node {
-	struct UnOp {
-		Token value;
-	    TreeNode_t *left;
-	} unary_op;
-
-	struct BinOp {
-		Token value;
-	    TreeNode_t *left;
-	    TreeNode_t *right;
-	} binary_op;
-
-	struct Literal {
-		Token value;
-	} literal;
+	Unary_Op_t unary_op;
+	Binary_Op_t binary_op;
+	Literal_t literal;
 };
 
 struct TreeNode {
@@ -42,9 +50,7 @@ typedef struct AST {
 
 AST_t ast_new();
 
-/* Node *node_new(Token value); */
-
-/* int ast_eval(Node *node); */
+int ast_eval(TreeNode_t *node);
 void ast_free(TreeNode_t *node);
 void ast_dump(TreeNode_t *node);
 

@@ -66,32 +66,61 @@ int math_eval(int a, char *op, int b)
 	return result;
 }
 
-/* int ast_eval_helper(Node *node) */
-/* { */
-/* 	if (node == NULL) return 0; */
+int ast_eval_helper(TreeNode_t *node)
+{
+	if (node == NULL) return 0;
 
-/* 	if (node->value.tok_type == INT) */
-/* 		return atoi(node->value.value); */
+	int result = 0;
+	if (node->tag == BinaryOp) {
+	    Binary_Op_t bin_node = node->node->binary_op;
+		char *op = bin_node.value.value;
 
-/* 	char *op = node->value.value; */
+		int left = ast_eval_helper(bin_node.left);
+		int right = ast_eval_helper(bin_node.right);
 
-/* 	int left = ast_eval_helper(node->left); */
-/* 	int right = ast_eval_helper(node->right); */
+		result = math_eval(left, op, right);
+	} else if (node->tag == UnaryOp) {
+		Unary_Op_t unary_node = node->node->unary_op;
 
-/* 	return math_eval(left, op, right); */
-/* } */
+		int left_expr_eval = ast_eval_helper(unary_node.left);
 
-/* int ast_eval(Node *node) */
-/* { */
-/* 	if (node == NULL) return 0; */
-
-/* 	char *op = node->value.value; */
-
-/* 	int left_expr_eval = ast_eval_helper(node->left); */
-/* 	int right_expr_eval = ast_eval_helper(node->right); */
+		result = -left_expr_eval;
+	} else if (node->tag == Literal) {
+		Literal_t literal = node->node->literal;
+		int value = atoi(literal.value.value);
+		result = value;
+	}
 	
-/* 	return math_eval(left_expr_eval, op, right_expr_eval); */
-/* } */
+	return result;
+}
+
+int ast_eval(TreeNode_t *node)
+{
+	if (node == NULL) return 0;
+
+	int result = 0;
+	if (node->tag == BinaryOp) {
+	    Binary_Op_t bin_node = node->node->binary_op;
+		char *op = bin_node.value.value;
+
+		int left_expr_eval = ast_eval_helper(bin_node.left);
+		int right_expr_eval = ast_eval_helper(bin_node.right);
+		
+	    result =  math_eval(left_expr_eval, op, right_expr_eval);
+	} else if (node->tag == UnaryOp) {
+		Unary_Op_t unary_node = node->node->unary_op;
+
+		int left_expr_eval = ast_eval_helper(unary_node.left);
+
+		result = -left_expr_eval;
+	} else if (node->tag == Literal) {
+		Literal_t literal = node->node->literal;
+		int value = atoi(literal.value.value);
+		result = value;
+	}
+
+	return result;
+}
 
 // Traverse in post order
 void ast_free(TreeNode_t *node)

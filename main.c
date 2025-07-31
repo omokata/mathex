@@ -12,10 +12,10 @@ TreeNode_t *parse_factor(Lexer *lexer, AST_t *ast);
 
 void expr_eval(TreeNode_t *node)
 {
-	ast_dump(node);
+	/* ast_dump(node); */
 
-	/* int result = ast_eval(node); */
-	/* printf("%d\n", result); */
+	int result = ast_eval(node);
+	printf("%d\n", result);
 	
 	ast_free(node);
 }
