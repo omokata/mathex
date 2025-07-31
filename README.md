@@ -7,7 +7,7 @@ Literally a REPL basic calculator
 > I want to learn basic workflow from tokenizer, to AST to evaluating
 > use it with caution.
 
-<video src="/home/ameng/Videos/Screencasts/mathex_v0_0_1_demo.mp4" width="320" height="240" controls></video>
+https://github.com/user-attachments/assets/5d9866fa-e060-4ce3-844d-198736130ae1
 
 ## Build
 
