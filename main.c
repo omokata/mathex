@@ -77,11 +77,19 @@ TreeNode_t *parse_term(Lexer *lexer, AST_t *ast)
 
 	return fact_node;
 }
+
 TreeNode_t *parse_factor(Lexer *lexer, AST_t *ast)
 {
 	Token tok = token_scan(lexer);
 	if (tok.tok_type == INT) {
 		return tree_node_new(Literal, tok);
+	} else if (tok.tok_type == L_PAREN) {
+		TreeNode_t *in_paren_node = parse_expr(lexer, ast);
+		Token tok = token_scan(lexer);
+		if (tok.tok_type != R_PAREN) {
+			return NULL;
+		}
+		return in_paren_node;
 	} else if (tok.tok_type == MINUS) {
 		TreeNode_t *neg_node = tree_node_new(UnaryOp, tok);
 		neg_node->node->unary_op.left = parse_factor(lexer, ast);
