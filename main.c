@@ -56,18 +56,26 @@ TreeNode_t *parse_term(Lexer *lexer, AST_t *ast)
 		return NULL;
 	}
 
-	TreeNode_t *node = NULL;
-	Token tok = lexer->next_token;
-	if (tok.tok_type == MUL || tok.tok_type == DIV) {
-		tok = token_scan(lexer);
-	    node = tree_node_new(BinaryOp, tok);
-	    node->node->binary_op.left = fact_node;
-		node->node->binary_op.right = parse_term(lexer, ast);
-	} else {
-		node = fact_node;
+	while (1) {
+		Token tok = lexer->next_token;
+		if (tok.tok_type == MUL) {
+			tok = token_scan(lexer);
+			TreeNode_t *mul_node = tree_node_new(BinaryOp, tok);
+			mul_node->node->binary_op.left = fact_node;
+			mul_node->node->binary_op.right = parse_factor(lexer, ast);
+			fact_node = mul_node;
+		} else if (tok.tok_type == DIV) {
+			tok = token_scan(lexer);
+			TreeNode_t *div_node = tree_node_new(BinaryOp, tok);
+			div_node->node->binary_op.left = fact_node;
+			div_node->node->binary_op.right = parse_factor(lexer, ast);
+			fact_node = div_node;
+		} else {
+			return fact_node;
+		}
 	}
-	
-	return node;
+
+	return fact_node;
 }
 TreeNode_t *parse_factor(Lexer *lexer, AST_t *ast)
 {
