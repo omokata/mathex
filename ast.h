@@ -3,18 +3,49 @@
 
 #include "lexer.h"
 
-struct Node {
-	Token value;
-	struct Node *left;
-	struct Node *right;
+typedef struct TreeNode TreeNode_t;
+typedef union Node Node_t;
+
+typedef enum NodeTag {
+	BinaryOp,
+	UnaryOp,
+	Literal
+} NodeTag_t;
+
+union Node {
+	struct UnOp {
+		Token value;
+	    TreeNode_t *left;
+	} unary_op;
+
+	struct BinOp {
+		Token value;
+	    TreeNode_t *left;
+	    TreeNode_t *right;
+	} binary_op;
+
+	struct Literal {
+		Token value;
+	} literal;
 };
 
-typedef struct Node Node;
+struct TreeNode {
+	Node_t *node;
+	NodeTag_t tag;
+};
 
-Node *node_new(Token value);
+TreeNode_t *tree_node_new(NodeTag_t tag, Token value);
 
-int ast_eval(Node *node);
-void ast_free(Node *node);
-void ast_dump(Node *node);
+typedef struct AST {
+	TreeNode_t *tree_node;
+} AST_t;
+
+AST_t ast_new();
+
+/* Node *node_new(Token value); */
+
+/* int ast_eval(Node *node); */
+void ast_free(TreeNode_t *node);
+void ast_dump(TreeNode_t *node);
 
 #endif // AST_H_
