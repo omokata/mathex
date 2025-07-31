@@ -8,6 +8,7 @@ Lexer lexer_new(size_t capacity)
 {
 	Lexer lexer = {0};
 	lexer.capacity = capacity;
+	lexer.read_ptr = 0;
 	lexer.content = calloc(capacity, sizeof(char));
 	lexer.curr_token = (Token){0};
 	lexer.next_token = (Token){0};
@@ -17,6 +18,9 @@ Lexer lexer_new(size_t capacity)
 void lexer_reset(Lexer *lexer)
 {
 	memset(lexer->content, 0, lexer->capacity);
+	lexer->read_ptr = 0;
+	lexer->curr_token = (Token){0};
+	lexer->next_token = (Token){0};
 }
 
 void lexer_free(Lexer *lexer)
@@ -30,9 +34,9 @@ void lexer_free(Lexer *lexer)
 
 Token token_scan(Lexer *lexer)
 {
-	lexer->curr_token = lexer->next_token;
-	lexer->next_token = token_next(lexer->content);
-
+	lexer->curr_token = lexer->next_token;	
+	lexer->next_token = token_next(lexer);
+	
 	return lexer->curr_token;
 }
 
@@ -51,23 +55,22 @@ void token_free(Token *tok)
 	free(tok->value);
 }
 
-Token token_next(char *content)
+Token token_next(Lexer *lexer)
 {
 	static char last_char = ' ';
-	static int ptr = 0;
 
 	Token tok = {0};
 
-	last_char = content[ptr];
+	last_char = lexer->content[lexer->read_ptr];
 	while (isspace(last_char)) {
 		if (last_char == '\n') {
 			last_char = ' ';
-			ptr = 0;
+		    lexer->read_ptr = 0;
 			tok = token_new(END, "END");
 			return tok;
 		}
-		ptr++;
-		last_char = content[ptr];
+	    lexer->read_ptr++;
+		last_char = lexer->content[lexer->read_ptr];
 	}
 
 	switch (last_char) {
@@ -99,7 +102,7 @@ Token token_next(char *content)
 			int i = 0;
 			while (isdigit(last_char)) {
 				value[i++] = last_char;
-				last_char = content[++ptr];
+				last_char = lexer->content[++lexer->read_ptr];
 			}
 
 			value[i] = '\0';
@@ -111,7 +114,7 @@ Token token_next(char *content)
 		}
 	}
 
-	ptr++;
+    lexer->read_ptr++;
 	return tok;
 }
 

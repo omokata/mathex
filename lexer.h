@@ -24,9 +24,10 @@ typedef struct {
 
 typedef struct Lexer {
 	char *content;
+	size_t capacity;
+	int read_ptr;
 	Token curr_token;
 	Token next_token;
-	size_t capacity;
 } Lexer;
 
 Lexer lexer_new(size_t capacity);
@@ -35,7 +36,7 @@ void lexer_free(Lexer *lexer);
 
 Token token_new(TokenType tok_type, char *value);
 void token_free(Token *tok);
-Token token_next(char *content);
+Token token_next(Lexer *lexer);
 Token token_scan(Lexer *lexer);
 bool is_token_op(TokenType tok_type);
 

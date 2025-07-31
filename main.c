@@ -19,7 +19,7 @@ void expr_eval(Node *node)
 void expr_parse2(Lexer *lexer)
 {
 	Token tok = {0};
-	while ((tok = token_next(lexer->content)).tok_type != END) {
+	while ((tok = token_scan(lexer)).tok_type != END) {
 	    dump_token(tok);
 		token_free(&tok);
 	}
@@ -27,66 +27,66 @@ void expr_parse2(Lexer *lexer)
 
 // TODO: Build a left associative tree. This is right associative tree which give a wrong behavior
 // for operator like -, and /
-Node *expr_parse(char *expr, Node *node)
-{
-	static int paren_stack = 0;
-	static int depth = 0;
+/* Node *expr_parse(char *expr, Node *node) */
+/* { */
+/* 	static int paren_stack = 0; */
+/* 	static int depth = 0; */
 
-	Token first = token_next(expr);
-	Token op = {0};
-	switch (first.tok_type) {
-	case INT:
-		depth++;
-	    op = token_next(expr);
-		if (op.tok_type == END) {
-			node = node_new(first);
-			return node;
-		}
-		if (op.tok_type == R_PAREN && paren_stack > 0) {
-			paren_stack--;
-			node = node_new(first);
-			return node;
-		}
-		if (!is_token_op(op.tok_type)) {
-			assert(!"TODO handle syntax error");
-		}
-		node = node_new(op);
-		node->left = node_new(first);
-		node->right = expr_parse(expr, node->right);
-		break;
-	case L_PAREN:
-		depth++;		
-		paren_stack++;
-		Node *left_expr = NULL;
-		left_expr = expr_parse(expr, left_expr);
+/* 	Token first = token_next(expr); */
+/* 	Token op = {0}; */
+/* 	switch (first.tok_type) { */
+/* 	case INT: */
+/* 		depth++; */
+/* 	    op = token_next(expr); */
+/* 		if (op.tok_type == END) { */
+/* 			node = node_new(first); */
+/* 			return node; */
+/* 		} */
+/* 		if (op.tok_type == R_PAREN && paren_stack > 0) { */
+/* 			paren_stack--; */
+/* 			node = node_new(first); */
+/* 			return node; */
+/* 		} */
+/* 		if (!is_token_op(op.tok_type)) { */
+/* 			assert(!"TODO handle syntax error"); */
+/* 		} */
+/* 		node = node_new(op); */
+/* 		node->left = node_new(first); */
+/* 		node->right = expr_parse(expr, node->right); */
+/* 		break; */
+/* 	case L_PAREN: */
+/* 		depth++;		 */
+/* 		paren_stack++; */
+/* 		Node *left_expr = NULL; */
+/* 		left_expr = expr_parse(expr, left_expr); */
 
-	    op = token_next(expr);
-		if (op.tok_type == END) {
-			return left_expr;
-		}
-		if (op.tok_type == R_PAREN && paren_stack > 0) {
-			paren_stack--;
-			return left_expr;
-		}
-		if (!is_token_op(op.tok_type)) {
-			assert(!"TODO: handle syntax error");
-		}
-		node = node_new(op);
-		node->left = left_expr;
-		node->right = expr_parse(expr, node->right);
-		break;
-	case END:
-		if (depth > 0) {
-			assert(!"TODO: handle syntax error");
-		}
-		break;
-	default:
-		assert(!"TODO: handle syntax error");
-		break;
-	}
+/* 	    op = token_next(expr); */
+/* 		if (op.tok_type == END) { */
+/* 			return left_expr; */
+/* 		} */
+/* 		if (op.tok_type == R_PAREN && paren_stack > 0) { */
+/* 			paren_stack--; */
+/* 			return left_expr; */
+/* 		} */
+/* 		if (!is_token_op(op.tok_type)) { */
+/* 			assert(!"TODO: handle syntax error"); */
+/* 		} */
+/* 		node = node_new(op); */
+/* 		node->left = left_expr; */
+/* 		node->right = expr_parse(expr, node->right); */
+/* 		break; */
+/* 	case END: */
+/* 		if (depth > 0) { */
+/* 			assert(!"TODO: handle syntax error"); */
+/* 		} */
+/* 		break; */
+/* 	default: */
+/* 		assert(!"TODO: handle syntax error"); */
+/* 		break; */
+/* 	} */
 
-	return node;
-}
+/* 	return node; */
+/* } */
 
 int main(void)
 {
@@ -106,6 +106,8 @@ int main(void)
 	    if ( fgets(lexer.content, lexer.capacity, stdin) == NULL) {
 			break;
 		}
+
+		printf("%s", lexer.content);
 		
 		token_scan(&lexer);
 		expr_parse2(&lexer);
