@@ -138,6 +138,8 @@ void expr_parse2(Lexer *lexer)
 	}
 }
 
+// I'll keep this old implementation here. because this is right heavy tree which if want to be use
+// only need some tree rewrite as said by jonathan blow video
 // TODO: Build a left associative tree. This is right associative tree which give a wrong behavior
 // for operator like -, and /
 /* Node *expr_parse(char *expr, Node *node) */

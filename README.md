@@ -21,5 +21,8 @@ make
 ```
 
 ## TODO
-- [ ] error handling
-- [ ] handle division by 0
+- [x] error handling
+- [x] handle division by 0
+- [ ] handle identifier
+- [ ] built in function
+- [ ] more operator
