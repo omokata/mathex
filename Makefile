@@ -1,9 +1,9 @@
 ifeq ($(OS),Windows_NT)
 	CC = x86_64-w64-mingw32-gcc
-	TARGET = main.exe
+	TARGET = mathex.exe
 else
 	CC = cc
-	TARGET = main
+	TARGET = mathex
 endif
 
 CFLAGS = -ggdb -Wall -Wextra
