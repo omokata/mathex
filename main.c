@@ -3,6 +3,7 @@
 #include <assert.h>
 #include "lexer.h"
 #include "ast.h"
+#include "err_mathex.h"
 
 #define EXPR_STR_LEN 2048
 
@@ -10,11 +11,40 @@ TreeNode_t *parse_expr(Lexer *lexer, AST_t *ast);
 TreeNode_t *parse_term(Lexer *lexer, AST_t *ast);
 TreeNode_t *parse_factor(Lexer *lexer, AST_t *ast);
 
-void expr_eval(TreeNode_t *node)
+void err_point_err_print(Lexer *lexer)
+{
+	fprintf(stderr, "%s", lexer->content);
+	for (int i = 0; i < lexer->read_ptr - 1; ++i) {
+		fprintf(stderr, " ");
+	}
+	fprintf(stderr, "^\n");
+}
+
+void expr_eval(Lexer *lexer, TreeNode_t *node)
 {
 	/* ast_dump(node); */
-
+	if (mathex_err_errno != 0) {
+		switch (mathex_err_errno) {
+		case MATHEX_ERR_INVALID_TOKEN:
+			fprintf(stderr, "Error! Invalid operand: mathex only support Integer.\
+No floating point or variable support and only (+, -, *, /)\n");
+			break;
+		case MATHEX_ERR_MISSING_CLOSING_PARENTHESIS:
+			fprintf(stderr, "Error! You have a missing parenthesis\n");			
+			break;
+		default:
+			fprintf(stderr, "Error! Unknown error\n");
+		}
+		err_point_err_print(lexer);
+		return;
+	}
+	
 	int result = ast_eval(node);
+	if (mathex_err_errno == MATHEX_ERR_DIV_BY_ZERO) {
+		fprintf(stderr, "Error! Division by 0!\n");
+		err_point_err_print(lexer);
+		return;
+	}
 	printf("%d\n", result);
 	
 	ast_free(node);
@@ -23,7 +53,6 @@ void expr_eval(TreeNode_t *node)
 TreeNode_t *parse_expr(Lexer *lexer, AST_t *ast)
 {
 	TreeNode_t *term_node = parse_term(lexer, ast);
-	assert(term_node != NULL);
 	if (term_node == NULL) {
 		return NULL;
 	}
@@ -51,7 +80,6 @@ TreeNode_t *parse_expr(Lexer *lexer, AST_t *ast)
 TreeNode_t *parse_term(Lexer *lexer, AST_t *ast)
 {
 	TreeNode_t *fact_node = parse_factor(lexer, ast);
-	assert(fact_node != NULL);
 	if (fact_node == NULL) {
 		return NULL;
 	}
@@ -87,6 +115,7 @@ TreeNode_t *parse_factor(Lexer *lexer, AST_t *ast)
 		TreeNode_t *in_paren_node = parse_expr(lexer, ast);
 		Token tok = token_scan(lexer);
 		if (tok.tok_type != R_PAREN) {
+			mathex_err_errno = MATHEX_ERR_MISSING_CLOSING_PARENTHESIS;
 			return NULL;
 		}
 		return in_paren_node;
@@ -95,6 +124,7 @@ TreeNode_t *parse_factor(Lexer *lexer, AST_t *ast)
 		neg_node->node->unary_op.left = parse_factor(lexer, ast);
 		return neg_node;
 	} else {
+	    mathex_err_errno = MATHEX_ERR_INVALID_TOKEN;
 		return NULL;
 	}
 }
@@ -181,6 +211,7 @@ int main(void)
 	TreeNode_t *root = NULL;
 
 	while (1) {
+		mathex_err_errno = 0;
 		lexer_reset(&lexer);
 		fputs(">>> ", stdout);
 
@@ -195,8 +226,7 @@ int main(void)
 		token_scan(&lexer);
 		/* expr_parse2(&lexer); */
 	    root = parse_expr(&lexer, NULL);
-		assert(root != NULL);
-		expr_eval(root);
+		expr_eval(&lexer, root);
 	}
 	
 	lexer_free(&lexer);

@@ -65,7 +65,6 @@ Token token_next(Lexer *lexer)
 	while (isspace(last_char)) {
 		if (last_char == '\n') {
 			last_char = ' ';
-		    lexer->read_ptr = 0;
 			tok = token_new(END, "END");
 			return tok;
 		}

@@ -7,7 +7,7 @@ else
 endif
 
 CFLAGS = -ggdb -Wall -Wextra
-SRCS = main.c lexer.c ast.c
+SRCS = main.c lexer.c ast.c err_mathex.c
 
 all: $(TARGET)
 

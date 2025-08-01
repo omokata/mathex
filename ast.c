@@ -3,6 +3,7 @@
 #include <string.h>
 #include <assert.h>
 #include "ast.h"
+#include "err_mathex.h"
 
 Node_t *binop_new(Token value)
 {
@@ -60,6 +61,10 @@ int math_eval(int a, char *op, int b)
 	} else if (strcmp(op, "*") == 0) {
 		result = a * b;
 	} else {
+		if (b == 0) {
+			mathex_err_errno = MATHEX_ERR_DIV_BY_ZERO;
+			return 0;
+		}
 		result = a / b;
 	}
 
@@ -79,6 +84,9 @@ int ast_eval_helper(TreeNode_t *node)
 		int right = ast_eval_helper(bin_node.right);
 
 		result = math_eval(left, op, right);
+		if (result == 0 && mathex_err_errno == MATHEX_ERR_DIV_BY_ZERO) {
+			return 0;	
+		}
 	} else if (node->tag == UnaryOp) {
 		Unary_Op_t unary_node = node->node->unary_op;
 
@@ -107,6 +115,10 @@ int ast_eval(TreeNode_t *node)
 		int right_expr_eval = ast_eval_helper(bin_node.right);
 		
 	    result =  math_eval(left_expr_eval, op, right_expr_eval);
+		if (result == 0 && mathex_err_errno == MATHEX_ERR_DIV_BY_ZERO) {
+			return 0;	
+		}
+				
 	} else if (node->tag == UnaryOp) {
 		Unary_Op_t unary_node = node->node->unary_op;
 
