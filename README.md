@@ -26,3 +26,4 @@ make
 - [ ] handle identifier
 - [ ] built in function
 - [ ] more operator
+- [ ] maybe use readline utility so its easier to edit text in REPL
