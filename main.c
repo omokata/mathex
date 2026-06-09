@@ -11,6 +11,8 @@ TreeNode_t *parse_expr(Lexer *lexer, AST_t *ast);
 TreeNode_t *parse_term(Lexer *lexer, AST_t *ast);
 TreeNode_t *parse_factor(Lexer *lexer, AST_t *ast);
 
+static int debug_flag = 0;
+
 void err_point_err_print(Lexer *lexer)
 {
     fprintf(stderr, "%s", lexer->content);
@@ -22,7 +24,9 @@ void err_point_err_print(Lexer *lexer)
 
 void expr_eval(Lexer *lexer, TreeNode_t *node)
 {
-    /* ast_dump(node); */
+    if (debug_flag != 0) {
+	ast_dump(node);
+    }
     if (mathex_err_errno != 0) {
 	switch (mathex_err_errno) {
 	case MATHEX_ERR_INVALID_TOKEN:
@@ -203,8 +207,14 @@ void expr_parse2(Lexer *lexer)
 /* 	return node; */
 /* } */
 
-int main(void)
+int main(int argc, char **argv)
 {
+    if (argc > 1) {
+	char *arg = argv[1];
+	if (strcmp(arg, "-d") == 0) {
+	    debug_flag = 1;
+	}
+    }
     Lexer lexer = lexer_new(EXPR_STR_LEN);
 	
     puts("Mathex v0.0.1");
